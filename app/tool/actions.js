@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireSuperadmin } from "../../lib/admin-auth";
 import { createAdminClient } from "../../lib/supabase/admin";
-import { MODEL, runPromptStep } from "../../lib/generate-chain";
+import { runPromptStep } from "../../lib/generate-chain";
 
 const back = (params = "") => redirect(`/tool${params ? `?${params}` : ""}`);
 
@@ -78,7 +78,7 @@ export async function generateWithChain(formData) {
   } catch (error) {
     await db.from("llm_responses").insert({ generation_request_id: request.id, status: "failed", response_text: error.message });
     await db.from("generation_requests").update({ status: "failed", completed_at: new Date().toISOString() }).eq("id", request.id);
-    back(`chain=${chain}&error=${encodeURIComponent(error.message)}&model=${MODEL}`);
+    back(`chain=${chain}&error=${encodeURIComponent(error.message)}`);
   }
   revalidatePath("/tool/generations");
   redirect(`/tool/generations?chain=${chain}&generated=1`);
